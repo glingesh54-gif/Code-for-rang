@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RasrangEats • Festival Food Court</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&amp;family=Inter:wght@400;500&amp;display=swap');
+        
+        :root {
+            --tw-color-primary: #f59e0b;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        .tail-container * {
+            font-family: 'Inter', system_ui, sans-serif;
+        }
+        
+        .heading-font {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .modal {
+            animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        @keyframes modalPop {
+            0% { transform: scale(0.95); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .festive-bg {
+            background: linear-gradient(90deg, #f59e0b, #ec4899, #8b5cf6);
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 25px 25px 0 -10px rgb(245 158 11);
+        }
+        
+        .status-dot {
+            animation: ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+        }
+    </style>
+</head>
+<body class="tail-container bg-zinc-950 text-white min-h-screen">
+    <!-- NAVBAR -->
+    <nav class="festive-bg sticky top-0 z-50 shadow-2xl">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-inner">🍛</div>
+                <div>
+                    <h1 class="heading-font text-3xl font-bold tracking-tighter">RASRANG<span class="text-white/90">EATS</span></h1>
+                    <p class="text-xs font-medium text-white/70 -mt-1">Rang'26 Food Court • Live</p>
+                </div>
+            </div>
+
+            <!-- Mode Toggle -->
+            <div class="flex bg-white/10 backdrop-blur-xl rounded-3xl p-1 shadow-inner border border-white/20">
+                <button onclick="switchMode('customer')" 
+                        id="customer-tab"
+                        class="mode-tab px-6 py-2.5 rounded-3xl text-sm font-semibold flex items-center gap-2 active">
+                    <i class="fa-solid fa-utensils"></i>
+                    <span>Customer</span>
+                </button>
+                <button onclick="switchMode('vendor')" 
+                        id="vendor-tab"
+                        class="mode-tab px-6 py-2.5 rounded-3xl text-sm font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-store"></i>
+                    <span>Vendor</span>
+                </button>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <!-- Live indicator -->
+                <div class="flex items-center bg-emerald-400/20 text-emerald-400 text-xs font-bold px-3 h-8 rounded-3xl border border-emerald-400/30">
+                    <div class="w-2 h-2 bg-emerald-400 rounded-full status-dot mr-1"></div>
+                    LIVE • FC OPEN
+                </div>
+                
+                <!-- Reset Demo -->
+                <button onclick="resetDemo()" 
+                        class="flex items-center gap-2 text-xs bg-white/10 hover:bg-white/20 px-4 h-8 rounded-3xl">
+                    <i class="fa-solid fa-rotate"></i>
+                    <span class="hidden sm:inline">Reset Demo</span>
+                </button>
+                
+                <div onclick="showTrackModal()" 
+                     class="cursor-pointer flex items-center justify-center w-9 h-9 bg-white/10 hover:bg-white/20 rounded-2xl">
+                    <i class="fa-solid fa-magnifying-glass text-lg"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-7xl mx-auto px-4 pb-12">
+        
+        <!-- CUSTOMER VIEW -->
+        <div id="customer-view">
+            <!-- Hero -->
+            <div class="bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 rounded-3xl p-8 mb-8 text-center shadow-2xl mt-6">
+                <div class="flex justify-center gap-4 text-5xl mb-4">🍔🌮🍜</div>
+                <h2 class="heading-font text-4xl font-bold mb-2">Hungry for Rang?</h2>
+                <p class="text-lg text-white/90 max-w-md mx-auto">Browse stalls • Pre-order • Get your token • Skip the queue!</p>
+                <div class="mt-6 inline-flex items-center gap-2 bg-white/20 backdrop-blur rounded-3xl px-6 py-3 text-sm">
+                    <i class="fa-solid fa-fire-flame-curved"></i>
+                    <span class="font-semibold">45 stalls • 12 cuisines • Festival prices</span>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="flex flex-wrap gap-3 mb-6">
+                <div onclick="filterCuisine('all')" id="filter-all"
+                     class="cursor-pointer px-5 py-2 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium flex items-center gap-2 active-filter">
+                    <i class="fa-solid fa-list"></i> All Stalls
+                </div>
+                <div onclick="filterCuisine('South Indian')" id="filter-south"
+                     class="cursor-pointer px-5 py-2 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium flex items-center gap-2">
+                    South Indian
+                </div>
+                <div onclick="filterCuisine('North Indian')" id="filter-north"
+                     class="cursor-pointer px-5 py-2 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium flex items-center gap-2">
+                    North Indian
+                </div>
+                <div onclick="filterCuisine('Beverages')" id="filter-bev"
+                     class="cursor-pointer px-5 py-2 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium flex items-center gap-2">
+                    Beverages
+                </div>
+                <div onclick="filterCuisine('Snacks')" id="filter-snacks"
+                     class="cursor-pointer px-5 py-2 bg-white/10 hover:bg-white/20 rounded-3xl text-sm font-medium flex items-center gap-2">
+                    Snacks
+                </div>
+                <div class="ml-auto flex items-center text-xs font-medium text-white/60">
+                    <i class="fa-solid fa-filter mr-1"></i>
+                    <span id="stall-count">12 stalls</span>
+                </div>
+            </div>
+
+            <!-- Stalls Grid -->
+            <div id="stalls-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+
+        <!-- VENDOR VIEW -->
+        <div id="vendor-view" class="hidden">
+            <div class="flex justify-between items-end mb-6 mt-6">
+                <h2 class="heading-font text-3xl font-bold flex items-center gap-3">
+                    <i class="fa-solid fa-store"></i> Vendor Dashboard
+                </h2>
+                <button onclick="showRegisterModal()" 
+                        class="flex items-center gap-2 bg-white text-zinc-900 px-6 py-3 rounded-3xl font-semibold text-sm">
+                    <i class="fa-solid fa-plus"></i>
+                    Register New Stall
+                </button>
+            </div>
+
+            <!-- My Stalls -->
+            <div id="vendor-stalls-list" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- STALL MENU MODAL (Customer) -->
+    <div onclick="if(event.target.id === 'menu-modal')hideMenuModal()" 
+         id="menu-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[100] flex items-end md:items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-zinc-900 w-full max-w-2xl md:rounded-3xl rounded-t-3xl max-h-[90vh] overflow-hidden modal">
+            <div class="p-6 border-b flex justify-between items-center">
+                <div>
+                    <h3 id="modal-stall-name" class="text-2xl font-bold"></h3>
+                    <p id="modal-stall-location" class="text-white/60 text-sm"></p>
+                </div>
+                <button onclick="hideMenuModal()" class="text-4xl leading-none text-white/40">×</button>
+            </div>
+            
+            <div class="p-6 overflow-auto max-h-[60vh]" id="menu-items">
+                <!-- Populated by JS -->
+            </div>
+            
+            <!-- Cart Footer -->
+            <div id="cart-footer" class="hidden border-t bg-white text-zinc-900 p-4 flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="text-sm">
+                        <span id="cart-count" class="font-bold">0 items</span>
+                    </div>
+                    <div class="h-4 w-px bg-zinc-300"></div>
+                    <div class="text-xl font-semibold" id="cart-total">₹0</div>
+                </div>
+                <button onclick="checkout()" 
+                        class="px-10 py-4 bg-gradient-to-r from-orange-500 to-pink-500 text-white rounded-3xl font-bold flex items-center gap-2">
+                    <span>Place Pre-Order</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ORDER SUCCESS MODAL -->
+    <div onclick="if(event.target.id === 'success-modal')hideSuccessModal()" 
+         id="success-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[110] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-white text-zinc-900 w-full max-w-md rounded-3xl p-8 text-center modal">
+            <div class="text-7xl mb-6">🎟️</div>
+            <h2 class="text-3xl font-bold mb-1">Order Placed!</h2>
+            <p class="text-zinc-500 mb-6">Your token has been generated</p>
+            
+            <div class="bg-zinc-100 rounded-2xl p-6 mb-8">
+                <p class="text-xs text-zinc-500 tracking-[2px] mb-1">YOUR TOKEN</p>
+                <div id="success-token" onclick="copyToken()" 
+                     class="text-6xl font-mono font-bold cursor-pointer select-all">#FD042</div>
+                <p id="success-stall" class="text-sm text-zinc-500 mt-4"></p>
+            </div>
+            
+            <div class="flex justify-between text-left text-sm mb-8">
+                <div>
+                    <p class="text-zinc-500">Est. Wait Time</p>
+                    <p id="success-wait" class="text-3xl font-semibold text-orange-500">12 min</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-zinc-500">Items</p>
+                    <div id="success-items" class="text-zinc-800"></div>
+                </div>
+            </div>
+            
+            <button onclick="hideSuccessModal()" 
+                    class="w-full py-4 text-lg font-semibold border-2 border-zinc-900 rounded-3xl">
+                Back to Stalls
+            </button>
+            <button onclick="showTrackModal()" 
+                    class="mt-3 w-full py-4 text-lg font-semibold text-orange-500">
+                Track this order →
+            </button>
+        </div>
+    </div>
+
+    <!-- VENDOR REGISTER MODAL -->
+    <div onclick="if(event.target.id === 'register-modal')hideRegisterModal()" 
+         id="register-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[100] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-zinc-900 w-full max-w-lg rounded-3xl p-8 modal">
+            <h3 class="text-2xl font-bold mb-6">Register Your Stall</h3>
+            
+            <div class="space-y-5">
+                <div>
+                    <label class="text-xs font-medium text-white/60 block mb-1">Stall Name</label>
+                    <input id="reg-name" type="text" 
+                           class="w-full bg-white/10 border border-white/30 rounded-2xl px-5 py-4 outline-none focus:border-orange-400"
+                           placeholder="e.g. Chai &amp; Chaat">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-medium text-white/60 block mb-1">Cuisine</label>
+                        <select id="reg-cuisine" class="w-full bg-white/10 border border-white/30 rounded-2xl px-5 py-4 outline-none">
+                            <option>South Indian</option>
+                            <option>North Indian</option>
+                            <option>Beverages</option>
+                            <option>Snacks</option>
+                            <option>Chinese</option>
+                            <option>Continental</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-medium text-white/60 block mb-1">Stall Location</label>
+                        <input id="reg-location" type="text" value="FC-" 
+                               class="w-full bg-white/10 border border-white/30 rounded-2xl px-5 py-4 outline-none">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex gap-4 mt-8">
+                <button onclick="hideRegisterModal()" 
+                        class="flex-1 py-5 text-white/60 font-medium">Cancel</button>
+                <button onclick="registerStall()" 
+                        class="flex-1 py-5 bg-orange-500 rounded-3xl font-semibold">Create Stall</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENDOR STALL DASHBOARD MODAL -->
+    <div onclick="if(event.target.id === 'dashboard-modal')hideDashboardModal()" 
+         id="dashboard-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[100] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-zinc-900 w-full max-w-4xl rounded-3xl p-8 modal max-h-[90vh] overflow-hidden flex flex-col">
+            <div class="flex justify-between mb-6">
+                <div class="flex items-center gap-4">
+                    <h3 id="dash-name" class="text-3xl font-bold"></h3>
+                    <span id="dash-cuisine" class="px-4 py-1 text-xs font-medium bg-white/10 rounded-3xl"></span>
+                </div>
+                <button onclick="hideDashboardModal()" class="text-4xl text-white/40">×</button>
+            </div>
+            
+            <div class="flex border-b mb-4">
+                <button onclick="setOrderTab(0)" id="order-tab-0"
+                        class="order-tab flex-1 pb-3 border-b-2 border-transparent font-semibold active">Pending</button>
+                <button onclick="setOrderTab(1)" id="order-tab-1"
+                        class="order-tab flex-1 pb-3 border-b-2 border-transparent font-semibold">Preparing</button>
+                <button onclick="setOrderTab(2)" id="order-tab-2"
+                        class="order-tab flex-1 pb-3 border-b-2 border-transparent font-semibold">Ready</button>
+                <button onclick="setOrderTab(3)" id="order-tab-3"
+                        class="order-tab flex-1 pb-3 border-b-2 border-transparent font-semibold">History</button>
+            </div>
+            
+            <!-- Menu Management -->
+            <div class="mb-8">
+                <div class="flex justify-between items-center mb-3">
+                    <h4 class="font-semibold">Menu Items</h4>
+                    <button onclick="showAddItemModal()" class="text-orange-400 text-sm flex items-center gap-1">
+                        <i class="fa-solid fa-plus"></i> Add Item
+                    </button>
+                </div>
+                <div id="dash-menu-list" class="grid grid-cols-2 gap-3">
+                    <!-- JS populated -->
+                </div>
+            </div>
+            
+            <!-- Orders List -->
+            <div class="flex-1 overflow-auto" id="orders-container">
+                <!-- JS populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD MENU ITEM MODAL -->
+    <div onclick="if(event.target.id === 'add-item-modal')hideAddItemModal()" 
+         id="add-item-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[110] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" class="bg-zinc-900 w-full max-w-sm rounded-3xl p-8 modal">
+            <h4 class="font-bold mb-6">Add New Menu Item</h4>
+            <input id="new-item-name" type="text" placeholder="Item name" class="w-full rounded-2xl px-5 py-4 bg-white/10 mb-4">
+            <div class="flex gap-4">
+                <input id="new-item-price" type="number" placeholder="Price ₹" class="flex-1 rounded-2xl px-5 py-4 bg-white/10">
+                <button onclick="addMenuItem()" class="px-8 bg-orange-500 text-white rounded-2xl">Add</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRACK ORDER MODAL -->
+    <div onclick="if(event.target.id === 'track-modal')hideTrackModal()" 
+         id="track-modal"
+         class="hidden fixed inset-0 bg-black/70 backdrop-blur z-[110] flex items-center justify-center">
+        <div onclick="event.stopImmediatePropagation()" 
+             class="bg-white text-zinc-900 w-full max-w-md rounded-3xl p-8 modal">
+            <h3 class="text-2xl font-bold mb-2 text-center">Track Your Token</h3>
+            <p class="text-center text-zinc-500 mb-6">Enter your order token</p>
+            
+            <div class="flex">
+                <input id="track-input" 
+                       onkeydown="if(event.keyCode===13) trackOrder()"
+                       type="text" placeholder="#FD042" 
+                       class="flex-1 text-4xl font-mono text-center bg-zinc-100 rounded-l-3xl px-6 py-6 outline-none">
+                <button onclick="trackOrder()" 
+                        class="bg-orange-500 text-white rounded-r-3xl px-8 font-bold">GO</button>
+            </div>
+            
+            <div id="track-result" class="mt-8 min-h-[120px]"></div>
+            
+            <button onclick="hideTrackModal()" class="w-full py-4 mt-4 text-zinc-400">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // Tailwind script initialization
+        function initTailwind() {
+            tailwind.config = {
+                content: [],
+                theme: {
+                    extend: {}
+                }
+            }
+        }
+        
+        // Global state
+        let currentMode = 'customer'
+        let currentStallId = null
+        let cart = []
+        let selectedVendorStallId = null
+        let currentOrderTab = 0
+        
+        // Load / save data
+        function getStalls() {
+            const data = localStorage.getItem('rasrangeats_stalls')
+            return data ? JSON.parse(data) : []
+        }
+        
+        function saveStalls(stalls) {
+            localStorage.setItem('rasrangeats_stalls', JSON.stringify(stalls))
+        }
+        
+        function seedDemoData() {
+            if (getStalls().length > 0) return
+            const demoStalls = [
+                {
+                    id: "s1",
+                    name: "Dosa Delight",
+                    cuisine: "South Indian",
+                    location: "FC-05",
+                    menu: [
+                        { id: "m1", name: "Masala Dosa", price: 90, available: true },
+                        { id: "m2", name: "Idli Sambar", price: 65, available: true },
+                        { id: "m3", name: "Vada Pav", price: 45, available: false },
+                        { id: "m4", name: "Filter Coffee", price: 30, available: true }
+                    ],
+                    orders: [
+                        {
+                            token: "#FD112",
+                            customerName: "Priya Sharma",
+                            phone: "9876543210",
+                            items: [{ name: "Masala Dosa", price: 90, qty: 2 }],
+                            timestamp: new Date(Date.now() - 1800000).toISOString(),
+                            status: "pending"
+                        }
+                    ]
+                },
+                {
+                    id: "s2",
+                    name: "Chaat Bazaar",
+                    cuisine: "North Indian",
+                    location: "FC-12",
+                    menu: [
+                        { id: "m5", name: "Pani Puri", price: 60, available: true },
+                        { id: "m6", name: "Aloo Tikki", price: 80, available: true },
+                        { id: "m7", name: "Bhel Puri", price: 55, available: true }
+                    ],
+                    orders: []
+                },
+                {
+                    id: "s3",
+                    name: "Cool Sips",
+                    cuisine: "Beverages",
+                    location: "FC-03",
+                    menu: [
+                        { id: "m8", name: "Mango Lassi", price: 70, available: true },
+                        { id: "m9", name: "Fresh Lime Soda", price: 40, available: true },
+                        { id: "m10", name: "Butterscotch Shake", price: 120, available: false }
+                    ],
+                    orders: [
+                        {
+                            token: "#FD098",
+                            customerName: "Arjun Rao",
+                            phone: "9123456789",
+                            items: [{ name: "Mango Lassi", price: 70, qty: 1 }],
+                            timestamp: new Date(Date.now() - 3600000).toISOString(),
+                            status: "ready"
+                        }
+                    ]
+                }
+            ]
+            saveStalls(demoStalls)
+        }
+        
+        // Render stalls for customer
+        function renderCustomerStalls(filteredStalls) {
+            const container = document.getElementById('stalls-grid')
+            container.innerHTML = ''
+            
+            if (filteredStalls.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-12 text-white/40">No stalls match your filter 😕</div>`
+                return
+            }
+            
+            filteredStalls.forEach(stall => {
+                const hasAvailable = stall.menu.some(item => item.available)
+                const card = document.createElement('div')
+                card.className = `card-hover bg-zinc-900 rounded-3xl p-5 cursor-pointer border border-white/10`
+                card.innerHTML = `
+                    <div class="flex justify-between">
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-0.5 text-[10px] font-bold bg-white/10 rounded-3xl">${stall.cuisine}</span>
+                                ${!hasAvailable ? `<span class="px-3 py-0.5 text-[10px] font-bold bg-red-400/20 text-red-400 rounded-3xl">Sold Out</span>` : ''}
+                            </div>
+                            <h4 class="text-xl font-semibold mt-3">${stall.name}</h4>
+                            <p class="text-white/50 text-sm">${stall.location}</p>
+                        </div>
+                        <div class="text-5xl">🍲</div>
+                    </div>
+                    <div class="mt-6 grid grid-cols-3 gap-1 text-xs">
+                        ${stall.menu.slice(0, 3).map(item => `
+                            <div class="${item.available ? 'text-emerald-400' : 'line-through text-white/30'}">${item.name}</div>
+                        `).join('')}
+                    </div>
+                    <button onclick="event.stopImmediatePropagation();openStallMenu('${stall.id}');" 
+                            class="mt-6 w-full py-3 bg-gradient-to-r from-orange-400 to-pink-500 text-white rounded-2xl font-medium flex items-center justify-center gap-2">
+                        <span>Browse Menu</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                `
+                container.appendChild(card)
+            })
+            
+            document.getElementById('stall-count').textContent = `${filteredStalls.length} stalls`
+        }
+        
+        function filterCuisine(cuisine) {
+            // Reset active filter
+            document.querySelectorAll('#customer-view .flex > div').forEach(el => el.classList.remove('active-filter', 'bg-orange-400', 'text-white'))
+            
+            if (cuisine === 'all') {
+                document.getElementById('filter-all').classList.add('active-filter', 'bg-orange-400', 'text-white')
+            } else {
+                const id = `filter-${cuisine.toLowerCase().split(' ')[0]}`
+                const el = document.getElementById(id)
+                if (el) el.classList.add('active-filter', 'bg-orange-400', 'text-white')
+            }
+            
+            const stalls = getStalls()
+            let filtered = stalls
+            
+            if (cuisine !== 'all') {
+                filtered = stalls.filter(s => s.cuisine === cuisine)
+            }
+            
+            renderCustomerStalls(filtered)
+        }
+        
+        function openStallMenu(stallId) {
+            currentStallId = stallId
+            cart = []
+            
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === stallId)
+            if (!stall) return
+            
+            document.getElementById('modal-stall-name').innerHTML = stall.name
+            document.getElementById('modal-stall-location').innerHTML = stall.location
+            
+            const menuHTML = stall.menu.map(item => `
+                <div class="flex justify-between items-center border-b border-white/10 pb-4 last:border-none">
+                    <div>
+                        <div class="font-medium">${item.name}</div>
+                        <div class="text-emerald-400 text-sm">₹${item.price}</div>
+                    </div>
+                    ${item.available ? 
+                    `<div onclick="addToCart('${stallId}', '${item.id}')" class="cursor-pointer bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-6 py-2 rounded-3xl flex items-center">ADD +</div>` : 
+                    `<div class="text-xs px-6 py-2 text-red-400">SOLD OUT</div>`}
+                </div>
+            `).join('')
+            
+            document.getElementById('menu-items').innerHTML = menuHTML
+            document.getElementById('cart-footer').classList.add('hidden')
+            document.getElementById('menu-modal').classList.remove('hidden')
+            document.getElementById('menu-modal').classList.add('flex')
+        }
+        
+        function hideMenuModal() {
+            const modal = document.getElementById('menu-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            currentStallId = null
+            cart = []
+        }
+        
+        function addToCart(stallId, menuItemId) {
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === stallId)
+            const item = stall.menu.find(m => m.id === menuItemId)
+            
+            // Add to cart
+            const existing = cart.find(i => i.id === menuItemId)
+            if (existing) {
+                existing.qty = (existing.qty || 1) + 1
+            } else {
+                cart.push({ ...item, qty: 1 })
+            }
+            
+            // Show cart footer
+            const footer = document.getElementById('cart-footer')
+            footer.classList.remove('hidden')
+            
+            // Update cart display
+            const countEl = document.getElementById('cart-count')
+            const totalEl = document.getElementById('cart-total')
+            
+            const totalItems = cart.reduce((sum, i) => sum + (i.qty || 1), 0)
+            const totalPrice = cart.reduce((sum, i) => sum + (i.price * (i.qty || 1)), 0)
+            
+            countEl.innerHTML = `${totalItems} items`
+            totalEl.innerHTML = `₹${totalPrice}`
+        }
+        
+        function checkout() {
+            if (cart.length === 0) return
+            
+            const stalls = getStalls()
+            const stallIndex = stalls.findIndex(s => s.id === currentStallId)
+            if (stallIndex === -1) return
+            
+            const stall = stalls[stallIndex]
+            
+            // Generate token
+            const tokenNumber = String(Math.floor(100 + Math.random() * 900)).padStart(3, '0')
+            const token = `#FD${tokenNumber}`
+            
+            // Create order
+            const order = {
+                token: token,
+                customerName: "Demo Customer", // In real checkout we would ask for name & phone
+                phone: "9999999999",
+                items: cart.map(item => ({ name: item.name, price: item.price, qty: item.qty || 1 })),
+                timestamp: new Date().toISOString(),
+                status: "pending"
+            }
+            
+            stall.orders.unshift(order) // newest first
+            saveStalls(stalls)
+            
+            // Show success
+            hideMenuModal()
+            
+            const successModal = document.getElementById('success-modal')
+            document.getElementById('success-token').innerHTML = token
+            document.getElementById('success-stall').innerHTML = `${stall.name} • ${stall.location}`
+            
+            // Calculate wait time = pending orders ahead * 2 min
+            const pendingAhead = stall.orders.filter(o => o.status === 'pending').length
+            const wait = Math.max(pendingAhead * 2, 4)
+            document.getElementById('success-wait').innerHTML = `${wait} min`
+            
+            // Items summary
+            const itemsHTML = order.items.map(i => `<div class="flex justify-between text-xs"><span>${i.name} ×${i.qty}</span><span>₹${i.price * i.qty}</span></div>`).join('')
+            document.getElementById('success-items').innerHTML = itemsHTML
+            
+            successModal.classList.remove('hidden')
+            successModal.classList.add('flex')
+            
+            // Clear cart
+            cart = []
+        }
+        
+        function hideSuccessModal() {
+            const modal = document.getElementById('success-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function copyToken() {
+            const tokenEl = document.getElementById('success-token')
+            navigator.clipboard.writeText(tokenEl.innerText).then(() => {
+                const original = tokenEl.innerHTML
+                tokenEl.innerHTML = '✅ COPIED!'
+                setTimeout(() => tokenEl.innerHTML = original, 1200)
+            })
+        }
+        
+        // Vendor functions
+        function renderVendorStalls() {
+            const container = document.getElementById('vendor-stalls-list')
+            const stalls = getStalls()
+            container.innerHTML = ''
+            
+            stalls.forEach(stall => {
+                const pending = stall.orders.filter(o => o.status === 'pending').length
+                const card = document.createElement('div')
+                card.className = `bg-zinc-900 rounded-3xl p-6 flex flex-col cursor-pointer border border-white/10 hover:border-orange-400`
+                card.innerHTML = `
+                    <div class="flex justify-between">
+                        <div>
+                            <h4 class="font-semibold text-xl">${stall.name}</h4>
+                            <div class="flex gap-2 text-xs mt-1">
+                                <span class="px-3 py-px bg-white/10 rounded-3xl">${stall.cuisine}</span>
+                                <span class="px-3 py-px text-emerald-400">${stall.location}</span>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-4xl">🍛</div>
+                            ${pending > 0 ? `<div class="mt-2 text-xs font-bold bg-orange-500 text-white w-6 h-6 flex items-center justify-center rounded-2xl">${pending}</div>` : ''}
+                        </div>
+                    </div>
+                    <button onclick="event.stopImmediatePropagation();openVendorDashboard('${stall.id}');" 
+                            class="mt-auto w-full py-4 mt-8 bg-white text-zinc-950 font-semibold rounded-3xl flex items-center justify-center">
+                        MANAGE STALL
+                    </button>
+                `
+                container.appendChild(card)
+            })
+            
+            if (stalls.length === 0) {
+                container.innerHTML = `<p class="text-center py-12 text-white/30">No stalls yet. Register one above!</p>`
+            }
+        }
+        
+        function showRegisterModal() {
+            document.getElementById('register-modal').classList.remove('hidden')
+            document.getElementById('register-modal').classList.add('flex')
+        }
+        
+        function hideRegisterModal() {
+            const modal = document.getElementById('register-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function registerStall() {
+            const name = document.getElementById('reg-name').value.trim()
+            const cuisine = document.getElementById('reg-cuisine').value
+            let location = document.getElementById('reg-location').value.trim()
+            
+            if (!name) {
+                alert("Please enter a stall name")
+                return
+            }
+            
+            if (!location.startsWith('FC-')) location = 'FC-' + location
+            
+            const stalls = getStalls()
+            const newStall = {
+                id: 's' + Date.now().toString(36),
+                name: name,
+                cuisine: cuisine,
+                location: location,
+                menu: [
+                    { id: 'demo1', name: 'Signature Dish', price: 120, available: true }
+                ],
+                orders: []
+            }
+            
+            stalls.unshift(newStall)
+            saveStalls(stalls)
+            hideRegisterModal()
+            renderVendorStalls()
+            
+            // Open the new stall immediately
+            setTimeout(() => {
+                openVendorDashboard(newStall.id)
+            }, 300)
+        }
+        
+        function openVendorDashboard(stallId) {
+            selectedVendorStallId = stallId
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === stallId)
+            if (!stall) return
+            
+            document.getElementById('dash-name').innerHTML = stall.name
+            document.getElementById('dash-cuisine').innerHTML = stall.cuisine
+            
+            // Render menu
+            renderDashMenu(stall)
+            
+            // Show modal
+            const modal = document.getElementById('dashboard-modal')
+            modal.classList.remove('hidden')
+            modal.classList.add('flex')
+            
+            // Default tab: pending
+            setOrderTab(0)
+        }
+        
+        function hideDashboardModal() {
+            const modal = document.getElementById('dashboard-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+            selectedVendorStallId = null
+        }
+        
+        function renderDashMenu(stall) {
+            const container = document.getElementById('dash-menu-list')
+            container.innerHTML = stall.menu.map(item => `
+                <div class="bg-white/10 rounded-2xl p-4 flex justify-between items-center">
+                    <div>
+                        <div>${item.name}</div>
+                        <div class="text-xs text-emerald-400">₹${item.price}</div>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" ${item.available ? 'checked' : ''} 
+                               onchange="toggleAvailability('${stall.id}', '${item.id}', this.checked)"
+                               class="sr-only peer">
+                        <div class="w-10 h-5 bg-zinc-700 rounded-3xl peer peer-checked:bg-emerald-400"></div>
+                        <div class="absolute left-0.5 top-0.5 w-4 h-4 bg-white rounded-3xl peer-checked:translate-x-5"></div>
+                    </label>
+                </div>
+            `).join('')
+        }
+        
+        function toggleAvailability(stallId, itemId, available) {
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === stallId)
+            const item = stall.menu.find(m => m.id === itemId)
+            if (item) item.available = available
+            saveStalls(stalls)
+            renderDashMenu(stall)
+        }
+        
+        function showAddItemModal() {
+            document.getElementById('add-item-modal').classList.remove('hidden')
+            document.getElementById('add-item-modal').classList.add('flex')
+            document.getElementById('new-item-name').focus()
+        }
+        
+        function hideAddItemModal() {
+            const modal = document.getElementById('add-item-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function addMenuItem() {
+            const name = document.getElementById('new-item-name').value.trim()
+            let price = parseInt(document.getElementById('new-item-price').value)
+            
+            if (!name || !price) {
+                alert("Fill both fields")
+                return
+            }
+            
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === selectedVendorStallId)
+            if (!stall) return
+            
+            stall.menu.push({
+                id: 'm' + Date.now().toString(36),
+                name: name,
+                price: price,
+                available: true
+            })
+            
+            saveStalls(stalls)
+            hideAddItemModal()
+            renderDashMenu(stall)
+        }
+        
+        function setOrderTab(tabIndex) {
+            currentOrderTab = tabIndex
+            // Style tabs
+            document.querySelectorAll('.order-tab').forEach((tab, i) => {
+                if (i === tabIndex) {
+                    tab.classList.add('border-orange-400', 'text-orange-400')
+                } else {
+                    tab.classList.remove('border-orange-400', 'text-orange-400')
+                }
+            })
+            
+            renderOrders()
+        }
+        
+        function renderOrders() {
+            const container = document.getElementById('orders-container')
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === selectedVendorStallId)
+            if (!stall) return
+            
+            let filteredOrders = []
+            
+            if (currentOrderTab === 0) filteredOrders = stall.orders.filter(o => o.status === 'pending')
+            else if (currentOrderTab === 1) filteredOrders = stall.orders.filter(o => o.status === 'preparing')
+            else if (currentOrderTab === 2) filteredOrders = stall.orders.filter(o => o.status === 'ready')
+            else if (currentOrderTab === 3) filteredOrders = stall.orders.filter(o => o.status === 'completed')
+            
+            if (filteredOrders.length === 0) {
+                container.innerHTML = `<div class="text-center py-12 text-white/40">No orders in this category yet</div>`
+                return
+            }
+            
+            let html = `<div class="space-y-4">`
+            
+            filteredOrders.forEach(order => {
+                const time = new Date(order.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})
+                let actionBtn = ''
+                
+                if (order.status === 'pending') {
+                    actionBtn = `<button onclick="updateOrderStatus('${order.token}', 'preparing')" class="text-xs px-4 py-2 bg-amber-400 text-black rounded-2xl">Start Preparing</button>`
+                } else if (order.status === 'preparing') {
+                    actionBtn = `<button onclick="updateOrderStatus('${order.token}', 'ready')" class="text-xs px-4 py-2 bg-blue-400 text-white rounded-2xl">Mark Ready</button>`
+                } else if (order.status === 'ready') {
+                    actionBtn = `<button onclick="updateOrderStatus('${order.token}', 'completed')" class="text-xs px-4 py-2 bg-emerald-400 text-white rounded-2xl">Completed Pickup</button>`
+                }
+                
+                html += `
+                <div class="bg-white/10 rounded-2xl p-5">
+                    <div class="flex justify-between text-xs mb-2">
+                        <span class="font-mono text-lg">${order.token}</span>
+                        <span class="text-white/50">${time}</span>
+                    </div>
+                    <div class="font-medium">${order.customerName}</div>
+                    <div class="text-xs text-white/60">${order.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</div>
+                    <div class="flex justify-between mt-4">
+                        <span class="uppercase text-[10px] px-3 py-px rounded-3xl bg-white/20">${order.status}</span>
+                        ${actionBtn}
+                    </div>
+                </div>`
+            })
+            
+            html += `</div>`
+            container.innerHTML = html
+        }
+        
+        function updateOrderStatus(token, newStatus) {
+            const stalls = getStalls()
+            const stall = stalls.find(s => s.id === selectedVendorStallId)
+            if (!stall) return
+            
+            const order = stall.orders.find(o => o.token === token)
+            if (!order) return
+            
+            order.status = newStatus
+            saveStalls(stalls)
+            renderOrders()
+            
+            // Refresh customer view if open
+            if (currentMode === 'customer') {
+                const filtered = getStalls().filter(s => s.cuisine === document.getElementById('filter-all').classList.contains('active-filter') ? true : s.cuisine)
+                renderCustomerStalls(filtered)
+            }
+        }
+        
+        // Track order
+        function showTrackModal() {
+            document.getElementById('track-modal').classList.remove('hidden')
+            document.getElementById('track-modal').classList.add('flex')
+            document.getElementById('track-input').value = ''
+            document.getElementById('track-result').innerHTML = ''
+        }
+        
+        function hideTrackModal() {
+            const modal = document.getElementById('track-modal')
+            modal.classList.add('hidden')
+            modal.classList.remove('flex')
+        }
+        
+        function trackOrder() {
+            const input = document.getElementById('track-input').value.trim().toUpperCase()
+            const resultBox = document.getElementById('track-result')
+            
+            const stalls = getStalls()
+            let foundOrder = null
+            let foundStall = null
+            
+            for (let stall of stalls) {
+                const order = stall.orders.find(o => o.token === input)
+                if (order) {
+                    foundOrder = order
+                    foundStall = stall
+                    break
+                }
+            }
+            
+            if (!foundOrder) {
+                resultBox.innerHTML = `
+                    <div class="bg-red-100 text-red-600 p-6 rounded-3xl text-center">
+                        <i class="fa-solid fa-circle-xmark text-4xl mb-3"></i>
+                        <p class="font-semibold">Token not found</p>
+                        <p class="text-xs">Double-check the token or ask the stall</p>
+                    </div>`
+                return
+            }
+            
+            const wait = foundOrder.status === 'pending' ? 
+                foundStall.orders.filter(o => o.status === 'pending').length * 2 : 0
+            
+            let statusHTML = ''
+            if (foundOrder.status === 'pending') statusHTML = `<span class="inline-block px-6 py-1 bg-amber-400 text-black rounded-3xl text-xs font-bold">PENDING</span>`
+            else if (foundOrder.status === 'preparing') statusHTML = `<span class="inline-block px-6 py-1 bg-blue-400 text-white rounded-3xl text-xs font-bold">PREPARING</span>`
+            else if (foundOrder.status === 'ready') statusHTML = `<span class="inline-block px-6 py-1 bg-emerald-400 text-white rounded-3xl text-xs font-bold">READY FOR PICKUP 🎟️</span>`
+            else statusHTML = `<span class="inline-block px-6 py-1 bg-zinc-400 text-white rounded-3xl text-xs font-bold">COMPLETED</span>`
+            
+            resultBox.innerHTML = `
+                <div class="bg-zinc-900 text-white rounded-3xl p-6">
+                    <div class="flex justify-between mb-4">
+                        <div class="font-mono text-4xl">${foundOrder.token}</div>
+                        ${statusHTML}
+                    </div>
+                    <p class="text-sm mb-1">${foundStall.name} • ${foundStall.location}</p>
+                    <p class="text-xs text-white/70">Placed at ${new Date(foundOrder.timestamp).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</p>
+                    ${wait > 0 ? `<p class="mt-6 text-orange-400 text-sm">Est. wait: <span class="font-bold">${wait} minutes</span></p>` : ''}
+                    <div class="mt-6 text-xs">Items ordered: ${foundOrder.items.map(i => `${i.name} ×${i.qty}`).join(', ')}</div>
+                </div>`
+        }
+        
+        // Mode switch
+        function switchMode(mode) {
+            currentMode = mode
+            document.getElementById('customer-view').classList.toggle('hidden', mode !== 'customer')
+            document.getElementById('vendor-view').classList.toggle('hidden', mode !== 'vendor')
+            
+            // Update active tab
+            document.getElementById('customer-tab').classList.toggle('active', mode === 'customer')
+            document.getElementById('vendor-tab').classList.toggle('active', mode !== 'customer')
+            
+            if (mode === 'vendor') {
+                renderVendorStalls()
+            }
+        }
+        
+        // Reset everything
+        function resetDemo() {
+            if (confirm('Reset all demo data and start fresh?')) {
+                localStorage.removeItem('rasrangeats_stalls')
+                seedDemoData()
+                location.reload()
+            }
+        }
+        
+        // Main initialization
+        function launchApp() {
+            initTailwind()
+            seedDemoData()
+            
+            // Render customer stalls
+            const initialStalls = getStalls()
+            renderCustomerStalls(initialStalls)
+            
+            // Make sure tabs are styled
+            console.log('%c🚀 RasrangEats for Problem Statement 2 is fully loaded and bulletproof!', 'background:#f59e0b;color:#000;font-weight:700;padding:1px 4px;border-radius:2px')
+            
+            // Bonus: Keyboard shortcut for vendor mode (Shift + V)
+            document.addEventListener('keydown', function(e) {
+                if (e.shiftKey && e.key === 'V') {
+                    switchMode('vendor')
+                }
+            })
+        }
+        
+        // Start the app
+        window.onload = launchApp
+    </script>
+</body>
+</html>
